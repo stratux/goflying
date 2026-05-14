@@ -100,6 +100,7 @@ MPU9250 represents an InvenSense MPU9250 9DoF chip.
 All communication is via channels.
 */
 type MPU9250 struct {
+	address               byte // I2C address (0x68 or 0x69), auto-detected
 	i2cbus                embd.I2CBus
 	scaleGyro, scaleAccel float64 // Max sensor reading for value 2**15-1
 	sampleRate            int
@@ -126,6 +127,21 @@ func NewMPU9250(i2cbus *embd.I2CBus, sensitivityGyro, sensitivityAccel, sampleRa
 	mpu.enableMag = enableMag
 
 	mpu.i2cbus = *i2cbus
+
+	// Probe both standard I2C addresses (set by AD0 pin: low=0x68, high=0x69).
+	// Any MPU-family WHO_AM_I response (0x68-0x75 range) is treated as a hit;
+	// the caller is responsible for validating the specific chip variant.
+	for _, candidate := range []byte{MPU_ADDRESS, MPU_ADDRESS_ALT} {
+		v, err := mpu.i2cbus.ReadByteFromReg(candidate, MPUREG_WHOAMI)
+		if err == nil && v >= 0x68 && v <= 0x75 {
+			mpu.address = candidate
+			break
+		}
+	}
+	if mpu.address == 0 {
+		return nil, fmt.Errorf("MPU-family device not found at I2C 0x%02x or 0x%02x", MPU_ADDRESS, MPU_ADDRESS_ALT)
+	}
+	log.Printf("MPU9250: detected at I2C address 0x%02x", mpu.address)
 
 	// Initialization of MPU
 	// Reset device.
@@ -787,7 +803,7 @@ func (mpu *MPU9250) ReadMagCalibration() error {
 
 func (mpu *MPU9250) i2cWrite(register, value byte) (err error) {
 
-	if errWrite := mpu.i2cbus.WriteByteToReg(MPU_ADDRESS, register, value); errWrite != nil {
+	if errWrite := mpu.i2cbus.WriteByteToReg(mpu.address, register, value); errWrite != nil {
 		err = fmt.Errorf("MPU9250 Error writing %X to %X: %s\n",
 			value, register, errWrite.Error())
 	} else {
@@ -797,7 +813,7 @@ func (mpu *MPU9250) i2cWrite(register, value byte) (err error) {
 }
 
 func (mpu *MPU9250) i2cRead(register byte) (value uint8, err error) {
-	value, errWrite := mpu.i2cbus.ReadByteFromReg(MPU_ADDRESS, register)
+	value, errWrite := mpu.i2cbus.ReadByteFromReg(mpu.address, register)
 	if errWrite != nil {
 		err = fmt.Errorf("i2cRead error: %s", errWrite.Error())
 	}
@@ -806,7 +822,7 @@ func (mpu *MPU9250) i2cRead(register byte) (value uint8, err error) {
 
 func (mpu *MPU9250) i2cRead2(register byte) (value int16, err error) {
 
-	v, errWrite := mpu.i2cbus.ReadWordFromReg(MPU_ADDRESS, register)
+	v, errWrite := mpu.i2cbus.ReadWordFromReg(mpu.address, register)
 	if errWrite != nil {
 		err = fmt.Errorf("MPU9250 Error reading %x: %s\n", register, errWrite.Error())
 	} else {
@@ -827,12 +843,12 @@ func (mpu *MPU9250) memWrite(addr uint16, data *[]byte) error {
 		return errors.New("Bad address: writing outside of memory bank boundaries")
 	}
 
-	err = mpu.i2cbus.WriteToReg(MPU_ADDRESS, MPUREG_BANK_SEL, tmp)
+	err = mpu.i2cbus.WriteToReg(mpu.address, MPUREG_BANK_SEL, tmp)
 	if err != nil {
 		return fmt.Errorf("MPU9250 Error selecting memory bank: %s\n", err.Error())
 	}
 
-	err = mpu.i2cbus.WriteToReg(MPU_ADDRESS, MPUREG_MEM_R_W, *data)
+	err = mpu.i2cbus.WriteToReg(mpu.address, MPUREG_MEM_R_W, *data)
 	if err != nil {
 		return fmt.Errorf("MPU9250 Error writing to the memory bank: %s\n", err.Error())
 	}

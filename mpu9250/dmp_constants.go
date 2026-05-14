@@ -1,7 +1,13 @@
 package mpu9250
 
 const (
+	// MPU_ADDRESS is the default I2C address (AD0 pin low). Kept for
+	// backward compatibility; NewMPU9250 auto-detects between this and
+	// MPU_ADDRESS_ALT.
 	MPU_ADDRESS               = 0x68
+	// MPU_ADDRESS_ALT is the alternate I2C address (AD0 pin high), used
+	// by many breakout boards.
+	MPU_ADDRESS_ALT           = 0x69
 	MPUREG_XG_OFFS_TC         = 0x00
 	MPUREG_YG_OFFS_TC         = 0x01
 	MPUREG_ZG_OFFS_TC         = 0x02

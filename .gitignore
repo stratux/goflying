@@ -41,3 +41,7 @@ sim/ahrs_sim
 public
 ahrsweb_server
 AHRS_Math.pdf
+
+# Local Go workspace (dev-only)
+go.work
+go.work.sum
