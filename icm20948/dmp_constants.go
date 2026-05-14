@@ -1,7 +1,16 @@
 package icm20948
 
 const (
+	// MPU_ADDRESS is the default I2C address (AD0 pin low). Kept for
+	// backward compatibility; NewICM20948 auto-detects between this and
+	// MPU_ADDRESS_ALT.
 	MPU_ADDRESS               = 0x68
+	// MPU_ADDRESS_ALT is the alternate I2C address (AD0 pin high), used
+	// by many breakout boards (Adafruit, Sparkfun, etc.).
+	MPU_ADDRESS_ALT           = 0x69
+	// WHO_AM_I register and expected value for ICM-20948 chip identification.
+	ICMREG_WHO_AM_I           = 0x00
+	ICMREG_WHO_AM_I_VAL       = 0xEA
 	ICMREG_XG_OFFS_TC         = 0x00
 	ICMREG_YG_OFFS_TC         = 0x01
 	ICMREG_ZG_OFFS_TC         = 0x02
