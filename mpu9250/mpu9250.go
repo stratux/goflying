@@ -132,7 +132,7 @@ func NewMPU9250(i2cbus *embd.I2CBus, sensitivityGyro, sensitivityAccel, sampleRa
 	// Any MPU-family WHO_AM_I response (0x68-0x75 range) is treated as a hit;
 	// the caller is responsible for validating the specific chip variant.
 	for _, candidate := range []byte{MPU_ADDRESS, MPU_ADDRESS_ALT} {
-		v, err := i2cbus.ReadByteFromReg(candidate, MPUREG_WHOAMI)
+		v, err := mpu.i2cbus.ReadByteFromReg(candidate, MPUREG_WHOAMI)
 		if err == nil && v >= 0x68 && v <= 0x75 {
 			mpu.address = candidate
 			break

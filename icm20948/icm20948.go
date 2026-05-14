@@ -130,7 +130,7 @@ func NewICM20948(i2cbus *embd.I2CBus, sensitivityGyro, sensitivityAccel, sampleR
 
 	// Probe both standard I2C addresses (set by AD0 pin: low=0x68, high=0x69).
 	for _, candidate := range []byte{MPU_ADDRESS, MPU_ADDRESS_ALT} {
-		v, err := i2cbus.ReadByteFromReg(candidate, ICMREG_WHO_AM_I)
+		v, err := mpu.i2cbus.ReadByteFromReg(candidate, ICMREG_WHO_AM_I)
 		if err == nil && v == ICMREG_WHO_AM_I_VAL {
 			mpu.address = candidate
 			break
