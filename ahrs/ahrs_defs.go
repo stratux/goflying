@@ -57,12 +57,19 @@ type State struct {
 // until appropriate sensors are working.
 type Measurement struct { // Order here also defines order in the matrices below
 	UValid, WValid, SValid, MValid bool // Do we have valid airspeed, GPS, accel/gyro, and magnetometer readings?
+	// The magnetometer has three states:
+	//   MValid false:                  it is off-line; don't use M
+	//   MValid true, MDoubtful true:   it is running, but M may have a wrong offset. Its direction can't be trusted
+	//   MValid true, MDoubtful false:  M is calibrated and matches the earth's field
+	MDoubtful bool
+	NValid    bool // Do we know the earth's magnetic field at our position?
 	// U, W, A, B, M
 	U1, U2, U3 float64 // Vector of measured airspeed, kt, aircraft (accelerated) frame
 	W1, W2, W3 float64 // Vector of GPS speed in N/S, E/W and U/D directions, kt, latlong axes, earth (inertial) frame
 	A1, A2, A3 float64 // Vector holding accelerometer readings, G, aircraft (accelerated) frame
 	B1, B2, B3 float64 // Vector of gyro rates in roll, pitch, heading axes, °/s, aircraft (accelerated) frame
 	M1, M2, M3 float64 // Vector of magnetometer readings, µT, aircraft (accelerated) frame
+	N1, N2, N3 float64 // Vector of earth's magnetic field from the World Magnetic Model, µT, earth (inertial) frame: east, true north, up
 	TW, TU, T  float64 // Timestamp of GPS, airspeed and sensor readings
 	//TODO westphae: track separate measurement timestamps for Gyro/Accel, Magnetometer, GPS, Baro
 
